@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>花贈り相談・立て札メーカー | 用途・予算から分かる花の選び方</title>
+  <style>
+    :root {
+      --bg-canvas: #faf9f6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f2f0ea;
+      --bg-hover: #eae6dd;
+      --border-hairline: #e4e0d5;
+      --border-strong: #c8c1b4;
+      --text-primary: #1b1d1b;
+      --text-secondary: #52514b;
+      --text-muted: #76746c;
+      --accent: #264635;
+      --accent-hover: #1b3326;
+      --accent-soft: #eef4f0;
+      --warn-text: #9a3412;
+      --warn-bg: #fff7ed;
+      --warn-border: #fed7aa;
+      --wood-light: #f3e5c8;
+      --wood-border: #d4b98c;
+      --wood-text: #2a2115;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+      --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "BIZ UDPMincho", Georgia, serif;
+      --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top Bar (3-zone contract) */
+    .topbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topnav {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .topnav a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 2px;
+      border-bottom: 1px solid transparent;
+      transition: color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .topnav a:hover {
+      color: var(--text-primary);
+      border-bottom-color: var(--text-primary);
+    }
+
+    @media (min-width: 820px) {
+      .topnav {
+        display: flex;
+      }
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 18px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--transition-fast);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 32px 24px 64px;
+      }
+    }
+
+    .hero-head {
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-head h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.38rem, 2.8vw, 1.9rem);
+      font-weight: 700;
+      line-height: 1.35;
+      text-wrap: balance;
+      color: var(--text-primary);
+    }
+
+    .hero-head p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      max-width: 68ch;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .workspace {
+        grid-template-columns: 410px minmax(0, 1fr);
+        gap: 28px;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .panel {
+        padding: 24px;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+
+    .panel-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .field-group {
+      margin-bottom: 22px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Purpose Grid */
+    .option-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .option-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .choice-btn {
+      min-height: 46px;
+      padding: 10px 10px;
+      text-align: left;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .choice-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .choice-btn.is-active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .choice-btn-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .choice-btn-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* Budget Controls */
+    .budget-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .budget-input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .budget-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 46px 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-align: right;
+      background-color: var(--bg-surface);
+    }
+
+    .budget-unit {
+      position: absolute;
+      right: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .preset-btn {
+      min-height: 40px;
+      padding: 6px 4px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .preset-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .preset-btn.is-active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 36px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .range-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      margin-top: -9px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .range-slider::-moz-range-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+    }
+
+    .range-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: -2px;
+    }
+
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      font-size: 0.92rem;
+    }
+
+    .textarea-input {
+      min-height: 68px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Segmented */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+    }
+
+    .seg-btn {
+      min-height: 40px;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .seg-btn.is-active {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Right Output Stack */
+    .output-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Recommendation Overview */
+    .rec-summary {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .rec-summary {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .rec-metric-label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .rec-metric-val {
+      display: block;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .rec-metric-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Floral Palette & Ingredients */
+    .flower-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .flower-grid {
+        grid-template-columns: 1.3fr 1fr;
+      }
+    }
+
+    .spec-block {
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .spec-block-title {
+      margin: 0 0 10px 0;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .flower-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flower-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.88rem;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .flower-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .flower-role {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .swatch-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+    }
+
+    .swatch-note {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Manner / Avoid Box */
+    .manner-box {
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .manner-title {
+      margin: 0 0 6px 0;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--warn-text);
+    }
+
+    .manner-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Tatefuda / Card Section */
+    .tatefuda-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 680px) {
+      .tatefuda-workspace {
+        grid-template-columns: 1fr 260px;
+      }
+    }
+
+    .heading-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mini-btn {
+      min-height: 38px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .mini-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .mini-btn.is-active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Real-time Preview Box */
+    .preview-stage {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+    }
+
+    /* Vertical Wood/Paper Tatefuda */
+    .tatefuda-board {
+      width: 150px;
+      min-height: 240px;
+      padding: 18px 14px;
+      background-color: var(--wood-light);
+      border: 2px solid var(--wood-border);
+      border-radius: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: var(--font-serif);
+      color: var(--wood-text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tatefuda-board.is-condolence {
+      background-color: #ffffff;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+
+    .tatefuda-head {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #991b1b;
+      align-self: center;
+    }
+
+    .tatefuda-board.is-condolence .tatefuda-head {
+      color: #1e293b;
+    }
+
+    .tatefuda-to {
+      font-size: 0.85rem;
+      align-self: flex-start;
+    }
+
+    .tatefuda-from {
+      font-size: 0.96rem;
+      font-weight: 700;
+      align-self: flex-end;
+      line-height: 1.5;
+    }
+
+    /* Horizontal Message Card */
+    .card-board {
+      width: 100%;
+      min-height: 180px;
+      padding: 22px 18px;
+      background-color: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      font-family: var(--font-serif);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .card-head {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+
+    .card-body {
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      line-height: 1.65;
+    }
+
+    .card-from {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--text-primary);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        font-size: 12px;
+      }
+      .topbar,
+      .controls-panel,
+      .action-bar,
+      .toast,
+      .footer {
+        display: none !important;
+      }
+      .workspace {
+        display: block;
+      }
+      .panel {
+        border: 1px solid #ccc;
+        margin-bottom: 16px;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">花贈り構成・立て札メーカー</a>
+      <nav class="topnav" aria-label="ページ内ナビゲーション">
+        <a href="#sec-plan">おすすめ構成</a>
+        <a href="#sec-manner">避けるべき花とマナー</a>
+        <a href="#sec-tatefuda">立て札プレビュー</a>
+      </nav>
+      <button type="button" id="topCopyBtn" class="btn-primary">注文メモをコピー</button>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <div class="hero-head">
+      <h1>用途と予算を選ぶだけで、失礼のない花と立て札がすぐ決まる</h1>
+      <p>お店へ行く前や電話注文の前に、タブーとなる花や色を自動で外したおすすめ構成と、そのまま注文に使える立て札文例を作成します。入力データはブラウザ内で処理され、外部送信は一切行いません。</p>
+    </div>
+
+    <div class="workspace">
+      <!-- Left Column: Input Controls -->
+      <section class="panel controls-panel" aria-label="花贈りの条件選択">
+        <div class="panel-header">
+          <h2 class="panel-title">贈る条件を選ぶ</h2>
+          <button type="button" id="resetBtn" class="mini-btn">初期値に戻す</button>
+        </div>
+
+        <!-- 1. Purpose -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">1. ご用途（シーン）</span>
+            <span class="field-hint">マナー自動反映</span>
+          </div>
+          <div id="purposeGrid" class="option-grid-2" role="radiogroup" aria-label="ご用途"></div>
+        </div>
+
+        <!-- 2. Recipient -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">2. お届け先・相手との関係</span>
+          </div>
+          <div id="recipientGrid" class="option-grid-3" role="radiogroup" aria-label="お届け先"></div>
+        </div>
+
+        <!-- 3. Budget -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="budgetInput" class="field-label">3. ご予算（税込目安）</label>
+            <span class="field-hint">3,300円〜55,000円</span>
+          </div>
+          <div class="budget-top">
+            <div class="budget-input-wrap">
+              <input type="number" id="budgetInput" class="budget-input tabular" min="3300" max="55000" step="500" value="11000" />
+              <span class="budget-unit">円</span>
+            </div>
+          </div>
+          <input type="range" id="budgetSlider" class="range-slider" min="3300" max="55000" step="550" value="11000" aria-label="ご予算スライダー" />
+          <div class="slider-scale tabular">
+            <span>3,300円</span>
+            <span>11,000円</span>
+            <span>27,500円</span>
+            <span>55,000円</span>
+          </div>
+          <div class="preset-row" role="group" aria-label="定番ご予算ボタン">
+            <button type="button" class="preset-btn tabular" data-budget="5500">5,500円</button>
+            <button type="button" class="preset-btn tabular is-active" data-budget="11000">11,000円</button>
+            <button type="button" class="preset-btn tabular" data-budget="22000">22,000円</button>
+            <button type="button" class="preset-btn tabular" data-budget="33000">33,000円</button>
+          </div>
+        </div>
+
+        <!-- 4. Color Mood -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">4. ご希望の雰囲気・色味</span>
+            <span id="toneLockNote" class="field-hint"></span>
+          </div>
+          <div id="toneGrid" class="option-grid-2" role="radiogroup" aria-label="雰囲気と色味"></div>
+        </div>
+
+        <!-- 5. Space Consideration -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">5. 飾る場所・持ち帰り</span>
+          </div>
+          <div id="spaceGroup" class="segmented" role="group" aria-label="飾る場所">
+            <button type="button" class="seg-btn is-active" data-space="compact">受付・卓上に置く</button>
+            <button type="button" class="seg-btn" data-space="floor">床置き・店頭向け</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Output & Tatefuda -->
+      <div class="output-stack">
+        <!-- Recommended Composition -->
+        <section id="sec-plan" class="panel" aria-labelledby="planHeading">
+          <div class="panel-header">
+            <h2 id="planHeading" class="panel-title">おすすめの花の構成</h2>
+            <span id="planBadge" class="panel-meta tabular"></span>
+          </div>
+
+          <div class="rec-summary">
+            <div>
+              <span class="rec-metric-label">おすすめの仕立て</span>
+              <span id="recStyle" class="rec-metric-val">-</span>
+              <span id="recStyleSub" class="rec-metric-sub">-</span>
+            </div>
+            <div>
+              <span class="rec-metric-label">サイズ感の目安</span>
+              <span id="recSize" class="rec-metric-val tabular">-</span>
+              <span id="recSizeSub" class="rec-metric-sub">-</span>
+            </div>
+            <div>
+              <span class="rec-metric-label">おすすめの渡し方</span>
+              <span id="recDelivery" class="rec-metric-val">-</span>
+              <span id="recDeliverySub" class="rec-metric-sub">-</span>
+            </div>
+          </div>
+
+          <div class="flower-grid">
+            <div class="spec-block">
+              <h3 class="spec-block-title">花材バランスの目安</h3>
+              <ul id="flowerList" class="flower-list"></ul>
+            </div>
+            <div class="spec-block">
+              <h3 class="spec-block-title">配色イメージとポイント</h3>
+              <div id="swatchRow" class="swatch-row"></div>
+              <p id="swatchNote" class="swatch-note"></p>
+            </div>
+          </div>
+
+          <div id="sec-manner" class="manner-box">
+            <h3 id="mannerTitle" class="manner-title">この用途で避けるべき花・マナー</h3>
+            <ul id="mannerList" class="manner-list"></ul>
+          </div>
+        </section>
+
+        <!-- Tatefuda / Message Card Builder -->
+        <section id="sec-tatefuda" class="panel" aria-labelledby="tatefudaHeading">
+          <div class="panel-header">
+            <h2 id="tatefudaHeading" class="panel-title">そのまま注文に使える立て札・カード</h2>
+            <span class="panel-meta">リアルタイム確認</span>
+          </div>
+
+          <div class="tatefuda-workspace">
+            <div>
+              <div class="field-group">
+                <div class="field-label-row">
+                  <span class="field-label">表示スタイル</span>
+                </div>
+                <div id="boardFormatGroup" class="segmented" role="group" aria-label="札の形式">
+                  <button type="button" class="seg-btn is-active" data-format="tatefuda">立て札（縦書き）</button>
+                  <button type="button" class="seg-btn" data-format="card">メッセージカード</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="boardHeadingInput" class="field-label">頭書き（表書き）</label>
+                  <span class="field-hint">タップで切替</span>
+                </div>
+                <div id="headingPresets" class="heading-presets"></div>
+                <input type="text" id="boardHeadingInput" class="text-input" placeholder="例：祝 御開店" />
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="senderInput" class="field-label">贈り主名（会社名・お名前）</label>
+                </div>
+                <input type="text" id="senderInput" class="text-input" placeholder="例：株式会社〇〇 代表取締役 山田太郎" />
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="recipientNameInput" class="field-label">お届け先のお名前（任意）</label>
+                  <span class="field-hint">入れなくても可</span>
+                </div>
+                <input type="text" id="recipientNameInput" class="text-input" placeholder="例：〇〇様へ（お供え時は空欄が一般的）" />
+              </div>
+
+              <div class="field-group" id="cardMessageGroup" hidden>
+                <div class="field-label-row">
+                  <label for="cardMessageInput" class="field-label">一言メッセージ（カード用）</label>
+                </div>
+                <textarea id="cardMessageInput" class="textarea-input" placeholder="例：ご開店おめでとうございます。今後のご繁栄を心よりお祈り申し上げます。"></textarea>
+              </div>
+            </div>
+
+            <!-- Live Visual Preview -->
+            <div class="preview-stage" aria-label="立て札・カード仕上がりイメージ">
+              <div id="previewContainer"></div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" id="copyBtn" class="btn-primary">店頭・電話注文用メモをコピー</button>
+            <button type="button" id="printBtn" class="btn-secondary">この内容で印刷</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>花贈り構成・立て札メーカー — ブラウザ完結（ログイン不要・外部送信なし）</span>
+    <span>※ 花材は季節や仕入れ状況により同系色・同格の花へ変更になる場合があります。</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'hana_gift_planner_v1';
+
+      const PURPOSES = [
+        {
+          id: 'open',
+          name: '開店・開業祝い',
+          sub: '新店舗・サロン・病院',
+          defaultHeadings: ['祝 御開店', '御祝', '祝 御開業', '祝 開院'],
+          defaultCardText: 'ご開店おめでとうございます。貴店のますますのご繁栄を心よりお祈り申し上げます。',
+          avoid: [
+            '「火事」や「赤字」を連想させる真っ赤な花単体・赤一色のラッピングは避けます。',
+            '「散る・枯れる」印象の強い花や、飲食店では香りの強すぎるユリ・カサブランカは控えます。',
+            'お祝い札には「祝 御開店」などを赤文字で立てるのが一般的です。'
+          ],
+          flowers: [
+            { role: '主役', name: '胡蝶蘭・大輪ガーベラ・シンビジウム' },
+            { role: '引き立て', name: 'オンシジューム（黄色系）・トルコキキョウ' },
+            { role: '葉物・動き', name: 'モンステラ・ユーカリ・ドラセナ' }
+          ]
+        },
+        {
+          id: 'promo',
+          name: '就任・昇進祝い',
+          sub: '代表就任・栄転・周年',
+          defaultHeadings: ['祝 御就任', '御祝', '祝 御栄転', '祝 〇周年'],
+          defaultCardText: 'このたびのご就任を心よりお祝い申し上げます。今後ますますのご活躍をお祈りいたします。',
+          avoid: [
+            '「首が落ちる」イメージの椿や、花粉が落ちてスーツや書類を汚しやすい花は避けます。',
+            '個人宅ではなくオフィス宛てが多いため、花瓶不要でそのまま飾れる仕立てが好まれます。',
+            '立て札は贈り主の「会社名＋役職＋氏名」を省略せず記載すると丁寧です。'
+          ],
+          flowers: [
+            { role: '主役', name: '白・ピンクの胡蝶蘭、または大輪カサブランカ' },
+            { role: '引き立て', name: 'カラー・グロリオサ・デンファレ' },
+            { role: '葉物・動き', name: 'ハラン・ゴッドセフィアナ・竹・松系' }
+          ]
+        },
+        {
+          id: 'getwell',
+          name: 'お見舞い・快気祝',
+          sub: '入院中・自宅療養',
+          defaultHeadings: ['お見舞い', '一日も早いご回復を', '快気祝'],
+          defaultCardText: '一日も早いご回復を心よりお祈りしております。どうぞご無理なさらずお過ごしください。',
+          avoid: [
+            '鉢植え（「根付く」＝「寝付く」を連想）は必ず外し、切り花のアレンジメントにします。',
+            '花粉や香りが強い花（ユリ・フリージア等）、首から落ちる椿、シクラメン（「死・苦」）はNGです。',
+            '病室はスペースが限られるため、水替え不要のコンパクトな器入りが安心です。'
+          ],
+          flowers: [
+            { role: '主役', name: 'パステル色のガーベラ・スプレーバラ（トゲ処理済）' },
+            { role: '引き立て', name: 'スイートピー・カーネーション・マトリカリア' },
+            { role: '葉物・動き', name: 'アイビー・レモンリーフ（明るく清潔感のある葉）' }
+          ]
+        },
+        {
+          id: 'condolence_49',
+          name: 'お供え（四十九日前）',
+          sub: '枕花・葬儀後・初七日',
+          defaultHeadings: ['御供', '供', '謹んでお悔やみ申し上げます'],
+          defaultCardText: 'ご逝去の報に接し、心よりお悔やみ申し上げます。安らかなご永眠をお祈りいたします。',
+          avoid: [
+            '四十九日までは「白のみ（白×グリーン）」を基本とし、派手な赤・ピンク・オレンジは外します。',
+            'トゲのあるバラやアザミ、毒のある彼岸花・スズラン、ツル性の花は避けます。',
+            '宗教（仏式・キリスト教・神道）が不明な場合は、菊を使わない白ユリ・洋花中心が無難です。'
+          ],
+          flowers: [
+            { role: '主役', name: '白ユリ（テッポウユリ等）・輪菊（白）' },
+            { role: '引き立て', name: '白トルコキキョウ・白カーネーション・デンファレ' },
+            { role: '葉物・動き', name: 'ルスカス・ドラセナ（落ち着いた深緑）' }
+          ]
+        },
+        {
+          id: 'condolence_after',
+          name: '法要・命日（49日後）',
+          sub: '一周忌・三回忌・お盆',
+          defaultHeadings: ['御供', '御仏前', 'ご命日によせて'],
+          defaultCardText: 'ご仏前に謹んでお花をお供え申し上げます。安らかなお眠りをお祈りいたします。',
+          avoid: [
+            '四十九日以降は白に淡い紫・水色・淡い黄色を少し加えると心が和らぎますが、濃い赤や黒は避けます。',
+            'トゲのあるバラは原則外します（故人が特に好きだった場合はトゲ処理の上で相談）。',
+            'ご自宅の仏壇脇に置く場合は、高さ40cm前後の対（つい）または片面アレンジが実用的です。'
+          ],
+          flowers: [
+            { role: '主役', name: '白・薄紫のトルコキキョウ・小菊・ピンポンマム' },
+            { role: '引き立て', name: 'ブルースター・紫のスターチス・白カーネーション' },
+            { role: '葉物・動き', name: 'ユーカリ・ゴッド・レモンリーフ' }
+          ]
+        },
+        {
+          id: 'birthday',
+          name: '誕生日・送別祝い',
+          sub: '記念日・退職・お礼',
+          defaultHeadings: ['お誕生日おめでとう', '感謝', 'お疲れさまでした'],
+          defaultCardText: 'お誕生日おめでとうございます。笑顔あふれる素敵な一年になりますように。',
+          avoid: [
+            '送別会や電車移動がある場合は、持ち帰りやすい「紙袋に入るブーケ」にします。',
+            '黄色い花単体は相手によって解釈が分かれることがあるため、暖色やグリーンと混ぜて華やかに組むのがおすすめです。',
+            '相手の好きな色や誕生花が決まっていれば、1種類だけ主役に加えると特別感が出ます。'
+          ],
+          flowers: [
+            { role: '主役', name: '季節のバラ・ダリア・ラナンキュラス（時期により調整）' },
+            { role: '引き立て', name: 'ガーベラ・アルストロメリア・カスミソウ' },
+            { role: '葉物・動き', name: 'ユーカリポポラス・アイビー' }
+          ]
+        }
+      ];
+
+      const RECIPIENTS = [
+        { id: 'business', name: '法人・取引先', sub: '丁寧・格式重視' },
+        { id: 'shop', name: '店舗・サロン', sub: '見栄え・空間配慮' },
+        { id: 'personal', name: '友人・ご家族', sub: '親しみ・好み重視' }
+      ];
+
+      const TONES = [
+        {
+          id: 'bright',
+          name: '明るく華やか',
+          sub: '黄色・オレンジ・アプリコット',
+          swatches: ['#F59E0B', '#FB923C', '#FEF3C7', '#4D7C0F'],
+          note: 'お祝いの場を一気に明るくするビタミン系配色。赤単色を避けつつ華やかさを出せます。'
+        },
+        {
+          id: 'elegant',
+          name: '上品・ピンク系',
+          sub: '淡ピンク・白・ラベンダー',
+          swatches: ['#F472B6', '#FBCFE8', '#FAF5FF', '#3F6212'],
+          note: 'サロン・女性宛て・幅広い年齢層に好まれる柔らかな上品トーン。'
+        },
+        {
+          id: 'natural',
+          name: '白×グリーン',
+          sub: '白・クリーム・爽やかな緑',
+          swatches: ['#FFFFFF', '#ECFCCB', '#65A30D', '#1E3A2F'],
+          note: '飲食店・クリニック・どんな内装にも馴染む清潔感重視の組み合わせ。'
+        },
+        {
+          id: 'calm',
+          name: '落ち着いた敬意',
+          sub: '白・淡紫・淡青（法要向け）',
+          swatches: ['#FFFFFF', '#E9D5FF', '#BAE6FD', '#334155'],
+          note: 'お悔やみ・法要に適した静かで礼節のある配色です。'
+        }
+      ];
+
+      function createDefaultState() {
+        return {
+          purposeId: 'open',
+          recipientId: 'shop',
+          budget: 11000,
+          toneId: 'bright',
+          space: 'compact',
+          boardFormat: 'tatefuda',
+          heading: '祝 御開店',
+          sender: '株式会社〇〇 代表取締役 山田太郎',
+          recipientName: '',
+          cardMessage: PURPOSES[0].defaultCardText
+        };
+      }
+
+      function loadState() {
+        const def = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          return Object.assign({}, def, JSON.parse(raw));
+        } catch (e) {
+          return def;
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      const els = {
+        purposeGrid: document.getElementById('purposeGrid'),
+        recipientGrid: document.getElementById('recipientGrid'),
+        budgetInput: document.getElementById('budgetInput'),
+        budgetSlider: document.getElementById('budgetSlider'),
+        toneGrid: document.getElementById('toneGrid'),
+        toneLockNote: document.getElementById('toneLockNote'),
+        spaceGroup: document.getElementById('spaceGroup'),
+        planBadge: document.getElementById('planBadge'),
+        recStyle: document.getElementById('recStyle'),
+        recStyleSub: document.getElementById('recStyleSub'),
+        recSize: document.getElementById('recSize'),
+        recSizeSub: document.getElementById('recSizeSub'),
+        recDelivery: document.getElementById('recDelivery'),
+        recDeliverySub: document.getElementById('recDeliverySub'),
+        flowerList: document.getElementById('flowerList'),
+        swatchRow: document.getElementById('swatchRow'),
+        swatchNote: document.getElementById('swatchNote'),
+        mannerTitle: document.getElementById('mannerTitle'),
+        mannerList: document.getElementById('mannerList'),
+        boardFormatGroup: document.getElementById('boardFormatGroup'),
+        headingPresets: document.getElementById('headingPresets'),
+        boardHeadingInput: document.getElementById('boardHeadingInput'),
+        senderInput: document.getElementById('senderInput'),
+        recipientNameInput: document.getElementById('recipientNameInput'),
+        cardMessageGroup: document.getElementById('cardMessageGroup'),
+        cardMessageInput: document.getElementById('cardMessageInput'),
+        previewContainer: document.getElementById('previewContainer'),
+        copyBtn: document.getElementById('copyBtn'),
+        topCopyBtn: document.getElementById('topCopyBtn'),
+        printBtn: document.getElementById('printBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove('is-visible');
+        }, 2200);
+      }
+
+      function getPurpose() {
+        return PURPOSES.find(function (p) { return p.id === state.purposeId; }) || PURPOSES[0];
+      }
+
+      function getRecipient() {
+        return RECIPIENTS.find(function (r) { return r.id === state.recipientId; }) || RECIPIENTS[0];
+      }
+
+      function getTone() {
+        return TONES.find(function (t) { return t.id === state.toneId; }) || TONES[0];
+      }
+
+      function computeStyleRecommendation() {
+        const b = state.budget;
+        const p = state.purposeId;
+        const r = state.recipientId;
+        const sp = state.space;
+
+        let style = 'アレンジメント（器付き）';
+        let styleSub = '花瓶不要でそのまま飾れる';
+        let size = '高さ35cm × 幅30cm';
+        let sizeSub = '卓上・受付に収まるサイズ';
+        let delivery = '前日〜当日午前着';
+        let deliverySub = '相手先の在席時間を確認';
+
+        if (p === 'getwell') {
+          style = 'コンパクトアレンジメント';
+          styleSub = '鉢植えNG・水替え不要';
+          size = b >= 11000 ? '高さ28cm × 幅28cm' : '高さ22cm × 幅22cm';
+          sizeSub = '病室の棚・床頭台に置ける大きさ';
+          delivery = '面会時に手渡し／受付渡し';
+          deliverySub = '生花持ち込み可否を病院に確認';
+        } else if (p === 'condolence_49' || p === 'condolence_after') {
+          if (b >= 22000 && sp === 'floor') {
+            style = '供花スタンド（1段）';
+            styleSub = '斎場・式場向けの大型仕様';
+            size = '高さ165cm × 幅75cm';
+            sizeSub = '会場の入口・祭壇脇用';
+          } else {
+            style = 'お供えアレンジメント';
+            styleSub = 'そのまま仏壇・枕元に飾れる';
+            size = b >= 16500 ? '高さ55cm × 幅42cm' : (b >= 8800 ? '高さ40cm × 幅32cm' : '高さ30cm × 幅25cm');
+            sizeSub = 'ご自宅の仏壇脇・台に置けるサイズ';
+          }
+          delivery = p === 'condolence_49' ? '通夜・葬儀の前日〜数時間前' : '法要当日の午前中';
+          deliverySub = '喪主・ご遺族の受取都合を優先';
+        } else if (p === 'birthday' && r === 'personal' && sp === 'compact') {
+          style = '花束（ブーケ）またはアレンジ';
+          styleSub = '手渡し・持ち帰りやすい仕立て';
+          size = b >= 11000 ? '長さ45cm × 幅32cm' : '長さ35cm × 幅25cm';
+          sizeSub = '持ち帰り用の紙袋サイズ';
+          delivery = '会食・渡す当日に受け取り';
+          deliverySub = '保水ゼリー付きで注文すると安心';
+        } else {
+          // Celebration (open, promo, shop)
+          if (b >= 22000 && sp === 'floor' && r !== 'personal') {
+            style = b >= 27500 ? '胡蝶蘭3本立（またはスタンド花）' : '豪華スタンド花（1〜2段）';
+            styleSub = b >= 27500 ? '法人祝いの王道・1〜2ヶ月長持ち' : '店頭で目を引く華やかな祝い花';
+            size = b >= 27500 ? '高さ80cm × 幅50cm' : '高さ175cm × 幅85cm';
+            sizeSub = 'エントランス・ロビー設置向け';
+          } else if (b >= 16500 && r === 'business') {
+            style = 'ミディ胡蝶蘭 / 豪華アレンジ';
+            styleSub = '長持ち・高級感があり法人向き';
+            size = '高さ55cm × 幅40cm';
+            sizeSub = '受付カウンター・役員室向け';
+          } else {
+            style = 'お祝いアレンジメント（器付き）';
+            styleSub = '手間なくそのまま飾れる仕様';
+            size = b >= 11000 ? '高さ42cm × 幅35cm' : '高さ30cm × 幅25cm';
+            sizeSub = 'カウンター・レジ横に収まる大きさ';
+          }
+          delivery = '開店・就任の当日午前中（前日可）';
+          deliverySub = '搬入可能時間を先方に事前確認';
+        }
+
+        return { style: style, styleSub: styleSub, size: size, sizeSub: sizeSub, delivery: delivery, deliverySub: deliverySub };
+      }
+
+      function renderControls() {
+        // Purposes
+        els.purposeGrid.innerHTML = '';
+        PURPOSES.forEach(function (p) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn' + (p.id === state.purposeId ? ' is-active' : '');
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', String(p.id === state.purposeId));
+          btn.innerHTML =
+            '<span class="choice-btn-title">' + p.name + '</span>' +
+            '<span class="choice-btn-sub">' + p.sub + '</span>';
+          btn.addEventListener('click', function () {
+            state.purposeId = p.id;
+            state.heading = p.defaultHeadings[0];
+            state.cardMessage = p.defaultCardText;
+            if (p.id === 'condolence_49') {
+              state.toneId = 'natural';
+            } else if (p.id === 'condolence_after') {
+              state.toneId = 'calm';
+            } else if (state.toneId === 'calm') {
+              state.toneId = 'bright';
+            }
+            if (p.id === 'birthday' || p.id === 'getwell') {
+              state.boardFormat = 'card';
+            }
+            saveState();
+            renderAll();
+          });
+          els.purposeGrid.appendChild(btn);
+        });
+
+        // Recipients
+        els.recipientGrid.innerHTML = '';
+        RECIPIENTS.forEach(function (r) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn' + (r.id === state.recipientId ? ' is-active' : '');
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', String(r.id === state.recipientId));
+          btn.innerHTML =
+            '<span class="choice-btn-title">' + r.name + '</span>' +
+            '<span class="choice-btn-sub">' + r.sub + '</span>';
+          btn.addEventListener('click', function () {
+            state.recipientId = r.id;
+            if (r.id === 'personal' && state.purposeId === 'birthday') {
+              state.boardFormat = 'card';
+            }
+            saveState();
+            renderAll();
+          });
+          els.recipientGrid.appendChild(btn);
+        });
+
+        // Budget
+        els.budgetInput.value = state.budget;
+        els.budgetSlider.value = state.budget;
+        document.querySelectorAll('.preset-btn').forEach(function (b) {
+          b.classList.toggle('is-active', Number(b.getAttribute('data-budget')) === state.budget);
+        });
+
+        // Tones (with condolence restriction guidance)
+        const isEarlyCondolence = state.purposeId === 'condolence_49';
+        els.toneLockNote.textContent = isEarlyCondolence ? '四十九日前は白×緑を推奨' : '';
+        els.toneGrid.innerHTML = '';
+        TONES.forEach(function (t) {
+          const disabled = isEarlyCondolence && (t.id === 'bright' || t.id === 'elegant');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn' + (t.id === state.toneId ? ' is-active' : '');
+          btn.disabled = disabled;
+          if (disabled) btn.style.opacity = '0.45';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', String(t.id === state.toneId));
+          btn.innerHTML =
+            '<span class="choice-btn-title">' + t.name + '</span>' +
+            '<span class="choice-btn-sub">' + t.sub + '</span>';
+          btn.addEventListener('click', function () {
+            state.toneId = t.id;
+            saveState();
+            renderAll();
+          });
+          els.toneGrid.appendChild(btn);
+        });
+
+        // Space
+        els.spaceGroup.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-space') === state.space);
+        });
+      }
+
+      function renderRecommendation() {
+        const purpose = getPurpose();
+        const tone = getTone();
+        const rec = computeStyleRecommendation();
+
+        els.planBadge.textContent = purpose.name + ' · ' + state.budget.toLocaleString('ja-JP') + '円';
+        els.recStyle.textContent = rec.style;
+        els.recStyleSub.textContent = rec.styleSub;
+        els.recSize.textContent = rec.size;
+        els.recSizeSub.textContent = rec.sizeSub;
+        els.recDelivery.textContent = rec.delivery;
+        els.recDeliverySub.textContent = rec.deliverySub;
+
+        els.flowerList.innerHTML = '';
+        purpose.flowers.forEach(function (f) {
+          const li = document.createElement('li');
+          li.className = 'flower-item';
+          li.innerHTML =
+            '<span>' + f.name + '</span>' +
+            '<span class="flower-role">' + f.role + '</span>';
+          els.flowerList.appendChild(li);
+        });
+
+        els.swatchRow.innerHTML = '';
+        tone.swatches.forEach(function (hex) {
+          const dot = document.createElement('span');
+          dot.className = 'swatch-dot';
+          dot.style.backgroundColor = hex;
+          els.swatchRow.appendChild(dot);
+        });
+        els.swatchNote.textContent = tone.note;
+
+        els.mannerTitle.textContent = '「' + purpose.name + '」で避けるべき花・マナー';
+        els.mannerList.innerHTML = '';
+        purpose.avoid.forEach(function (rule) {
+          const li = document.createElement('li');
+          li.textContent = rule;
+          els.mannerList.appendChild(li);
+        });
+      }
+
+      function renderTatefudaControlsAndPreview() {
+        const purpose = getPurpose();
+        const isCondolence = state.purposeId === 'condolence_49' || state.purposeId === 'condolence_after';
+
+        els.boardFormatGroup.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-format') === state.boardFormat);
+        });
+
+        els.headingPresets.innerHTML = '';
+        purpose.defaultHeadings.forEach(function (h) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini-btn' + (state.heading === h ? ' is-active' : '');
+          btn.textContent = h;
+          btn.addEventListener('click', function () {
+            state.heading = h;
+            els.boardHeadingInput.value = h;
+            saveState();
+            renderTatefudaControlsAndPreview();
+          });
+          els.headingPresets.appendChild(btn);
+        });
+
+        els.boardHeadingInput.value = state.heading;
+        els.senderInput.value = state.sender;
+        els.recipientNameInput.value = state.recipientName;
+        els.cardMessageInput.value = state.cardMessage;
+        els.cardMessageGroup.hidden = state.boardFormat !== 'card';
+
+        els.previewContainer.innerHTML = '';
+        if (state.boardFormat === 'tatefuda') {
+          const board = document.createElement('div');
+          board.className = 'tatefuda-board' + (isCondolence ? ' is-condolence' : '');
+
+          const toEl = document.createElement('div');
+          toEl.className = 'tatefuda-to';
+          toEl.textContent = state.recipientName.trim() ? state.recipientName.trim() + ' 様' : '';
+
+          const headEl = document.createElement('div');
+          headEl.className = 'tatefuda-head';
+          headEl.textContent = state.heading.trim() || '御祝';
+
+          const fromEl = document.createElement('div');
+          fromEl.className = 'tatefuda-from';
+          fromEl.textContent = state.sender.trim() || '贈り主名を入力';
+
+          board.appendChild(toEl);
+          board.appendChild(headEl);
+          board.appendChild(fromEl);
+          els.previewContainer.appendChild(board);
+        } else {
+          const card = document.createElement('div');
+          card.className = 'card-board';
+
+          const headEl = document.createElement('div');
+          headEl.className = 'card-head';
+          headEl.textContent = state.heading.trim() || '御祝';
+
+          const bodyEl = document.createElement('div');
+          bodyEl.className = 'card-body';
+          const toPrefix = state.recipientName.trim() ? state.recipientName.trim() + ' 様\n' : '';
+          bodyEl.textContent = toPrefix + (state.cardMessage.trim() || purpose.defaultCardText);
+          bodyEl.style.whiteSpace = 'pre-line';
+
+          const fromEl = document.createElement('div');
+          fromEl.className = 'card-from';
+          fromEl.textContent = state.sender.trim() || '贈り主名を入力';
+
+          card.appendChild(headEl);
+          card.appendChild(bodyEl);
+          card.appendChild(fromEl);
+          els.previewContainer.appendChild(card);
+        }
+      }
+
+      function renderAll() {
+        renderControls();
+        renderRecommendation();
+        renderTatefudaControlsAndPreview();
+      }
+
+      function buildOrderMemo() {
+        const purpose = getPurpose();
+        const recipient = getRecipient();
+        const tone = getTone();
+        const rec = computeStyleRecommendation();
+
+        const lines = [];
+        lines.push('【お花のご注文・ご相談メモ】');
+        lines.push('ご用途：' + purpose.name + '（お届け先：' + recipient.name + '）');
+        lines.push('ご予算：' + state.budget.toLocaleString('ja-JP') + '円（税込目安）');
+        lines.push('希望スタイル：' + rec.style + '（目安サイズ：' + rec.size + '）');
+        lines.push('希望の色味：' + tone.name + '（' + tone.sub + '）');
+        lines.push('飾る場所：' + (state.space === 'compact' ? '受付・卓上向け（コンパクト）' : '床置き・店頭向け'));
+        lines.push('');
+        lines.push('▼ 札・カードの内容（' + (state.boardFormat === 'tatefuda' ? '縦書き立て札' : 'メッセージカード') + '）');
+        lines.push('・頭書き：' + (state.heading.trim() || '（未入力）'));
+        if (state.recipientName.trim()) {
+          lines.push('・宛名：' + state.recipientName.trim() + ' 様');
+        }
+        lines.push('・贈り主：' + (state.sender.trim() || '（未入力）'));
+        if (state.boardFormat === 'card' && state.cardMessage.trim()) {
+          lines.push('・本文：' + state.cardMessage.trim());
+        }
+        lines.push('');
+        lines.push('▼ 花材イメージ・配慮点');
+        purpose.flowers.forEach(function (f) {
+          lines.push('・' + f.role + '：' + f.name);
+        });
+        lines.push('・避けたい花：' + purpose.avoid[0]);
+
+        return lines.join('\n');
+      }
+
+      function handleCopy() {
+        const text = buildOrderMemo();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('注文メモをクリップボードにコピーしました');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('注文メモをクリップボードにコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function setBudget(val) {
+        const clamped = Math.max(3300, Math.min(55000, Math.round((Number(val) || 3300) / 100) * 100));
+        state.budget = clamped;
+        saveState();
+        renderAll();
+      }
+
+      els.budgetInput.addEventListener('change', function () {
+        setBudget(els.budgetInput.value);
+      });
+
+      els.budgetSlider.addEventListener('input', function () {
+        state.budget = Number(els.budgetSlider.value);
+        els.budgetInput.value = state.budget;
+        saveState();
+        document.querySelectorAll('.preset-btn').forEach(function (b) {
+          b.classList.toggle('is-active', Number(b.getAttribute('data-budget')) === state.budget);
+        });
+        renderRecommendation();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setBudget(Number(btn.getAttribute('data-budget')));
+        });
+      });
+
+      els.spaceGroup.querySelectorAll('.seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.space = btn.getAttribute('data-space');
+          saveState();
+          renderAll();
+        });
+      });
+
+      els.boardFormatGroup.querySelectorAll('.seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.boardFormat = btn.getAttribute('data-format');
+          saveState();
+          renderTatefudaControlsAndPreview();
+        });
+      });
+
+      els.boardHeadingInput.addEventListener('input', function () {
+        state.heading = els.boardHeadingInput.value;
+        saveState();
+        renderTatefudaControlsAndPreview();
+      });
+
+      els.senderInput.addEventListener('input', function () {
+        state.sender = els.senderInput.value;
+        saveState();
+        renderTatefudaControlsAndPreview();
+      });
+
+      els.recipientNameInput.addEventListener('input', function () {
+        state.recipientName = els.recipientNameInput.value;
+        saveState();
+        renderTatefudaControlsAndPreview();
+      });
+
+      els.cardMessageInput.addEventListener('input', function () {
+        state.cardMessage = els.cardMessageInput.value;
+        saveState();
+        renderTatefudaControlsAndPreview();
+      });
+
+      els.copyBtn.addEventListener('click', handleCopy);
+      els.topCopyBtn.addEventListener('click', handleCopy);
+
+      els.printBtn.addEventListener('click', function () {
+        window.print();
+      });
+
+      els.resetBtn.addEventListener('click', function () {
+        state = createDefaultState();
+        saveState();
+        renderAll();
+        showToast('入力条件を初期状態に戻しました');
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

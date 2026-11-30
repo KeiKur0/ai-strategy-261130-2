@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #faf9f6;
+    color: #1b1d1b;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+  }
+}
+
+.font-serif-jp {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "BIZ UDPMincho", Georgia, serif;
+}
+
+.tatefuda-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

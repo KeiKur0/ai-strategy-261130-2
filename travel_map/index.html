@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>旅宿マップ帳 | 宿泊記録＆日本地図ピンメモ</title>
+  <style>
+    :root {
+      --bg-canvas: #f7f6f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efede6;
+      --bg-hover: #e6e3da;
+      --sea-bg: #e7eef1;
+      --land-default: #fbfaf6;
+      --land-border: #b8c2c7;
+      --land-visited: #cfe2e8;
+      --land-selected: #a9ced9;
+      --border-hairline: #dfdacf;
+      --border-strong: #c4bdb0;
+      --text-primary: #1a2124;
+      --text-secondary: #4c575c;
+      --text-muted: #707c82;
+      --accent: #1d4e5f;
+      --accent-hover: #143a47;
+      --accent-soft: #eaf2f5;
+      --star: #c26d1f;
+      --star-soft: #fff5ea;
+      --danger: #b91c1c;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+      --transition: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top Bar: 3-zone contract */
+    .topbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topnav {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .topnav a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 2px;
+      border-bottom: 1px solid transparent;
+      transition: color var(--transition), border-color var(--transition);
+    }
+
+    .topnav a:hover {
+      color: var(--text-primary);
+      border-bottom-color: var(--text-primary);
+    }
+
+    @media (min-width: 820px) {
+      .topnav {
+        display: flex;
+      }
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 18px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--transition), transform var(--transition);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-danger-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 6px 12px;
+      border: 1px solid #f1c6c6;
+      border-radius: var(--radius-sm);
+      background-color: #fef2f2;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-danger-ghost:hover {
+      background-color: #fee2e2;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 28px 24px 64px;
+      }
+    }
+
+    .intro-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .intro-text h1 {
+      margin: 0 0 6px 0;
+      font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+      font-weight: 700;
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+
+    .intro-text p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      max-width: 62ch;
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 680px) {
+      .stats-strip {
+        grid-template-columns: repeat(4, 1fr);
+        padding: 18px 24px;
+      }
+    }
+
+    .stat-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 1000px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1.18fr) 410px;
+        gap: 26px;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .panel {
+        padding: 22px;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+
+    .panel-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Map Controls */
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .region-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      min-height: 38px;
+      padding: 5px 10px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .chip-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .chip-btn.is-active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zoom-slider {
+      width: 100px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      min-width: 38px;
+      min-height: 38px;
+      padding: 0 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    /* SVG Map Stage */
+    .map-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3.4;
+      min-height: 320px;
+      background-color: var(--sea-bg);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    .map-svg.is-dragging {
+      cursor: grabbing;
+    }
+
+    .map-svg.is-pin-mode {
+      cursor: crosshair;
+    }
+
+    .pref-shape {
+      fill: var(--land-default);
+      stroke: var(--land-border);
+      stroke-width: 1.2;
+      stroke-linejoin: round;
+      transition: fill 120ms ease;
+    }
+
+    .pref-shape:hover {
+      fill: #eef4f6;
+    }
+
+    .pref-shape.is-visited {
+      fill: var(--land-visited);
+    }
+
+    .pref-shape.is-selected {
+      fill: var(--land-selected);
+      stroke: var(--accent);
+      stroke-width: 1.8;
+    }
+
+    .pref-label {
+      font-size: 9px;
+      fill: #4f5e66;
+      pointer-events: none;
+      text-anchor: middle;
+      font-weight: 600;
+    }
+
+    .okinawa-box {
+      fill: none;
+      stroke: #9db0b8;
+      stroke-width: 1;
+      stroke-dasharray: 4 3;
+    }
+
+    .pin-group {
+      cursor: pointer;
+    }
+
+    .pin-circle {
+      transition: transform 150ms ease;
+    }
+
+    .pin-group:hover .pin-circle {
+      transform: scale(1.12);
+    }
+
+    .map-hint-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* Selected Pin Preview Strip */
+    .selected-stay-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selected-stay-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .selected-stay-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .rating-stars {
+      color: var(--star);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .selected-stay-meta {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .selected-stay-memo {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    .selected-stay-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Form Panel */
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .text-input,
+    .select-input,
+    .textarea-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      font-size: 0.92rem;
+    }
+
+    .textarea-input {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .type-btn {
+      min-height: 42px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .type-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .type-btn.is-active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Rating Sliders & Star Tapper */
+    .star-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .star-btn {
+      min-height: 42px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .star-btn.is-active {
+      background-color: var(--star-soft);
+      border-color: var(--star);
+      color: var(--star);
+    }
+
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 34px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .range-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      margin-top: -8px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .range-slider::-moz-range-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+    }
+
+    .range-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .subratings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      padding: 12px;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .subrating-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .subrating-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* Stay List Section */
+    .list-section {
+      margin-top: 26px;
+    }
+
+    .list-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .search-sort-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .search-input {
+      min-height: 40px;
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      font-size: 0.85rem;
+      min-width: 180px;
+    }
+
+    .sort-select {
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      font-size: 0.84rem;
+    }
+
+    .stay-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .stay-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1060px) {
+      .stay-cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .stay-card {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .stay-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .stay-card.is-active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .stay-card-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .stay-card-title {
+      margin: 2px 0 4px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stay-card-rating {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+
+    .stay-card-memo {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .stay-card-subscores {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 8px;
+    }
+
+    .stay-card-footer {
+      display: flex;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .card-link-btn {
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .card-link-btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .empty-state {
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--text-primary);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">旅宿マップ帳</a>
+      <nav class="topnav" aria-label="ページ内移動">
+        <a href="#sec-map">日本地図マップ</a>
+        <a href="#sec-form">宿を記録する</a>
+        <a href="#sec-list">宿泊記録一覧</a>
+      </nav>
+      <button type="button" id="topCopyBtn" class="btn-primary">旅の記録をコピー</button>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <div class="intro-row">
+      <div class="intro-text">
+        <h1>泊まった宿を日本地図にピン留めして、評価と思い出を残す</h1>
+        <p>地図上の好きな場所をタップしてピンを置き、宿名と評価を記録できます。データはすべてお使いのブラウザ内に保存されます（外部送信・ログイン不要）。</p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" id="clearSampleBtn" class="btn-secondary">記録をすべて空にする</button>
+      </div>
+    </div>
+
+    <!-- Summary KPI Strip -->
+    <section class="stats-strip" aria-label="宿泊統計">
+      <div class="stat-cell">
+        <span class="stat-label">記録した宿泊先</span>
+        <span id="statCount" class="stat-value tabular">0軒</span>
+        <span class="stat-sub">ブラウザ内に自動保存</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">宿泊した都道府県</span>
+        <span id="statPrefs" class="stat-value tabular">0 / 47</span>
+        <span id="statPrefPct" class="stat-sub tabular">制覇率 0%</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">平均満足度</span>
+        <span id="statAvgRating" class="stat-value tabular">-</span>
+        <span class="stat-sub">5.0満点中の平均</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">平均宿泊料金（1泊）</span>
+        <span id="statAvgPrice" class="stat-value tabular">-</span>
+        <span class="stat-sub">記録した宿の平均</span>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <!-- Left: Interactive Japan Map -->
+      <section id="sec-map" class="panel" aria-labelledby="mapHeading">
+        <div class="panel-header">
+          <h2 id="mapHeading" class="panel-title">日本地図マップ</h2>
+          <span id="mapModeMeta" class="panel-meta">ピンをタップで詳細 · 地図タップで位置指定</span>
+        </div>
+
+        <div class="map-toolbar">
+          <div id="regionTabs" class="region-tabs" role="group" aria-label="地方にズーム">
+            <button type="button" class="chip-btn is-active" data-region="all">全国</button>
+            <button type="button" class="chip-btn" data-region="hokkaido_tohoku">北海道・東北</button>
+            <button type="button" class="chip-btn" data-region="kanto">関東</button>
+            <button type="button" class="chip-btn" data-region="chubu">中部</button>
+            <button type="button" class="chip-btn" data-region="kansai">関西</button>
+            <button type="button" class="chip-btn" data-region="chugoku_shikoku">中国・四国</button>
+            <button type="button" class="chip-btn" data-region="kyushu_okinawa">九州・沖縄</button>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" id="zoomOutBtn" class="icon-btn" aria-label="縮小">−</button>
+            <input type="range" id="zoomSlider" class="zoom-slider" min="1" max="2.8" step="0.1" value="1" aria-label="地図の拡大率" />
+            <button type="button" id="zoomInBtn" class="icon-btn" aria-label="拡大">＋</button>
+          </div>
+        </div>
+
+        <div class="map-stage" id="mapStage">
+          <svg id="mapSvg" class="map-svg" viewBox="0 0 800 680" role="img" aria-label="宿泊記録用の日本地図">
+            <g id="mapViewport">
+              <rect x="-400" y="-400" width="1600" height="1600" fill="transparent"></rect>
+              <!-- Okinawa Inset Frame -->
+              <rect x="26" y="476" width="150" height="150" rx="8" class="okinawa-box"></rect>
+              <text x="101" y="494" class="pref-label">沖縄エリア</text>
+              <g id="prefLayer"></g>
+              <g id="pinsLayer"></g>
+              <!-- Draft / Editing Pin Marker -->
+              <g id="draftPinGroup" style="pointer-events: none;">
+                <circle id="draftPinPulse" cx="0" cy="0" r="14" fill="rgba(29,78,95,0.22)" stroke="#1d4e5f" stroke-width="1.5" stroke-dasharray="3 2"></circle>
+                <circle id="draftPinDot" cx="0" cy="0" r="5" fill="#1d4e5f" stroke="#ffffff" stroke-width="2"></circle>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="map-hint-bar">
+          <span id="coordStatus" class="tabular">選択中の位置：神奈川県（地図をタップで移動できます）</span>
+          <button type="button" id="togglePinModeBtn" class="chip-btn">地図クリックで位置合わせ：ON</button>
+        </div>
+
+        <!-- Selected Stay Card -->
+        <div id="selectedStayBox" class="selected-stay-box" hidden></div>
+      </section>
+
+      <!-- Right: Stay Input / Edit Form -->
+      <section id="sec-form" class="panel" aria-labelledby="formHeading">
+        <div class="panel-header">
+          <h2 id="formHeading" class="panel-title">宿泊した施設を記録する</h2>
+          <button type="button" id="cancelEditBtn" class="chip-btn" hidden>新規入力に戻る</button>
+        </div>
+
+        <form id="stayForm" novalidate>
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="stayName" class="field-label">宿泊施設名</label>
+              <span class="field-hint">必須</span>
+            </div>
+            <input type="text" id="stayName" class="text-input" placeholder="例：湯布院温泉 山のホテル夢想園" required />
+          </div>
+
+          <div class="field-group row-2">
+            <div>
+              <div class="field-label-row">
+                <label for="stayPref" class="field-label">都道府県</label>
+              </div>
+              <select id="stayPref" class="select-input"></select>
+            </div>
+            <div>
+              <div class="field-label-row">
+                <label for="stayDate" class="field-label">宿泊日</label>
+              </div>
+              <input type="date" id="stayDate" class="text-input tabular" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">宿のタイプ</span>
+            </div>
+            <div id="stayTypeGroup" class="type-grid" role="radiogroup" aria-label="宿のタイプ">
+              <button type="button" class="type-btn is-active" data-type="旅館">温泉・旅館</button>
+              <button type="button" class="type-btn" data-type="ホテル">ホテル</button>
+              <button type="button" class="type-btn" data-type="ゲストハウス">ゲストハウス・民宿</button>
+              <button type="button" class="type-btn" data-type="アウトドア">グランピング・キャンプ</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">総合評価（★1.0〜5.0）</span>
+              <span id="ratingDisplay" class="rating-stars tabular">★ 4.5</span>
+            </div>
+            <div class="star-buttons" role="group" aria-label="星評価クイック選択">
+              <button type="button" class="star-btn tabular" data-star="1">★1</button>
+              <button type="button" class="star-btn tabular" data-star="2">★2</button>
+              <button type="button" class="star-btn tabular" data-star="3">★3</button>
+              <button type="button" class="star-btn tabular" data-star="4">★4</button>
+              <button type="button" class="star-btn tabular is-active" data-star="5">★5</button>
+            </div>
+            <input type="range" id="ratingSlider" class="range-slider" min="1" max="5" step="0.5" value="4.5" aria-label="総合評価スライダー" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">項目別の感想スライダー</span>
+              <span class="field-hint">1〜5点</span>
+            </div>
+            <div class="subratings-grid">
+              <div class="subrating-item">
+                <label for="subBath"><span>風呂・設備</span><span id="subBathVal" class="tabular">4</span></label>
+                <input type="range" id="subBath" min="1" max="5" step="1" value="4" />
+              </div>
+              <div class="subrating-item">
+                <label for="subFood"><span>食事・朝食</span><span id="subFoodVal" class="tabular">5</span></label>
+                <input type="range" id="subFood" min="1" max="5" step="1" value="5" />
+              </div>
+              <div class="subrating-item">
+                <label for="subView"><span>立地・眺め</span><span id="subViewVal" class="tabular">4</span></label>
+                <input type="range" id="subView" min="1" max="5" step="1" value="4" />
+              </div>
+              <div class="subrating-item">
+                <label for="subValue"><span>コスパ</span><span id="subValueVal" class="tabular">4</span></label>
+                <input type="range" id="subValue" min="1" max="5" step="1" value="4" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="stayPriceSlider" class="field-label">1泊の目安料金（お一人あたり）</label>
+              <span id="stayPriceLabel" class="field-hint tabular" style="font-weight: 700; color: var(--text-primary);">18,000円</span>
+            </div>
+            <input type="range" id="stayPriceSlider" class="range-slider" min="3000" max="60000" step="1000" value="18000" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="stayMemo" class="field-label">旅メモ・よかった点</label>
+              <span class="field-hint">再訪したい理由など</span>
+            </div>
+            <textarea id="stayMemo" class="textarea-input" placeholder="例：露天風呂から見える夕日が最高。次回は紅葉の時期に連泊したい。"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submitStayBtn" class="btn-primary" style="flex: 1;">マップに記録する</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Bottom: Stay Records List -->
+    <section id="sec-list" class="panel list-section" aria-labelledby="listHeading">
+      <div class="panel-header">
+        <h2 id="listHeading" class="panel-title">記録した宿泊施設一覧</h2>
+        <span id="listCountMeta" class="panel-meta tabular">0件表示</span>
+      </div>
+
+      <div class="list-toolbar">
+        <div id="filterTypeTabs" class="filter-row" role="tablist" aria-label="宿タイプ絞り込み">
+          <button type="button" class="chip-btn is-active" data-ftype="all">すべて</button>
+          <button type="button" class="chip-btn" data-ftype="旅館">温泉・旅館</button>
+          <button type="button" class="chip-btn" data-ftype="ホテル">ホテル</button>
+          <button type="button" class="chip-btn" data-ftype="ゲストハウス">ゲストハウス・民宿</button>
+          <button type="button" class="chip-btn" data-ftype="アウトドア">アウトドア</button>
+        </div>
+
+        <div class="search-sort-row">
+          <button type="button" id="highRatingBtn" class="chip-btn">★4.0以上のみ</button>
+          <input type="search" id="searchInput" class="search-input" placeholder="宿名・都道府県・メモで検索…" aria-label="宿泊記録を検索" />
+          <select id="sortSelect" class="sort-select" aria-label="並び替え">
+            <option value="newest">新しい宿泊順</option>
+            <option value="rating">評価が高い順</option>
+            <option value="price_asc">料金が安い順</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="stayCardsGrid" class="stay-cards-grid"></div>
+      <div id="listEmptyState" class="empty-state" hidden>
+        表示できる宿泊記録がありません。上の地図やフォームから最初の宿を記録してみてください。
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>旅宿マップ帳 — ブラウザ完結（外部API・ログイン不要）</span>
+    <span>記録した宿のデータはお使いの端末のブラウザ（localStorage）に保存されます。</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'travel_stay_map_v1';
+
+      // Simplified, geographically ordered 47 prefectures SVG polygons (viewBox 0 0 800 680)
+      const PREFECTURES = [
+        // Hokkaido
+        { name: '北海道', region: 'hokkaido_tohoku', cx: 655, cy: 105, pts: '585,48 640,26 708,52 745,92 720,142 664,155 620,175 588,162 572,118' },
+        // Tohoku
+        { name: '青森県', region: 'hokkaido_tohoku', cx: 598, cy: 205, pts: '574,188 625,186 634,218 572,224' },
+        { name: '秋田県', region: 'hokkaido_tohoku', cx: 576, cy: 252, pts: '566,224 594,222 595,274 562,276' },
+        { name: '岩手県', region: 'hokkaido_tohoku', cx: 616, cy: 250, pts: '594,222 634,218 636,274 595,274' },
+        { name: '山形県', region: 'hokkaido_tohoku', cx: 574, cy: 298, pts: '560,276 593,274 592,320 558,318' },
+        { name: '宮城県', region: 'hokkaido_tohoku', cx: 612, cy: 298, pts: '593,274 632,274 626,320 592,320' },
+        { name: '福島県', region: 'hokkaido_tohoku', cx: 592, cy: 342, pts: '558,318 626,320 622,366 554,362' },
+        // Kanto
+        { name: '茨城県', region: 'kanto', cx: 608, cy: 392, pts: '595,365 622,366 618,418 590,414' },
+        { name: '栃木県', region: 'kanto', cx: 578, cy: 388, pts: '562,363 595,365 592,410 562,406' },
+        { name: '群馬県', region: 'kanto', cx: 544, cy: 390, pts: '524,366 562,363 562,410 526,408' },
+        { name: '埼玉県', region: 'kanto', cx: 556, cy: 422, pts: '528,408 588,412 586,435 530,432' },
+        { name: '千葉県', region: 'kanto', cx: 604, cy: 444, pts: '588,414 618,418 614,474 584,468' },
+        { name: '東京都', region: 'kanto', cx: 560, cy: 444, pts: '532,432 584,435 582,456 534,454' },
+        { name: '神奈川県', region: 'kanto', cx: 556, cy: 468, pts: '536,454 580,456 574,482 538,478' },
+        // Chubu
+        { name: '新潟県', region: 'chubu', cx: 530, cy: 332, pts: '500,322 556,304 560,362 512,366 492,350' },
+        { name: '富山県', region: 'chubu', cx: 472, cy: 364, pts: '454,348 492,350 490,382 454,380' },
+        { name: '石川県', region: 'chubu', cx: 438, cy: 362, pts: '426,332 454,348 450,394 424,388' },
+        { name: '福井県', region: 'chubu', cx: 424, cy: 408, pts: '404,394 446,394 442,424 398,422' },
+        { name: '山梨県', region: 'chubu', cx: 522, cy: 448, pts: '506,432 536,432 536,464 506,462' },
+        { name: '長野県', region: 'chubu', cx: 500, cy: 402, pts: '484,366 524,366 522,432 480,432' },
+        { name: '岐阜県', region: 'chubu', cx: 458, cy: 414, pts: '444,382 482,382 480,446 442,444' },
+        { name: '静岡県', region: 'chubu', cx: 510, cy: 480, pts: '482,462 536,464 532,498 478,494' },
+        { name: '愛知県', region: 'chubu', cx: 456, cy: 468, pts: '436,444 480,446 478,490 436,486' },
+        // Kansai
+        { name: '三重県', region: 'kansai', cx: 424, cy: 492, pts: '410,456 436,456 434,528 408,520' },
+        { name: '滋賀県', region: 'kansai', cx: 408, cy: 442, pts: '394,424 424,424 422,460 392,458' },
+        { name: '京都府', region: 'kansai', cx: 376, cy: 432, pts: '356,412 396,416 392,458 358,454' },
+        { name: '大阪府', region: 'kansai', cx: 374, cy: 472, pts: '360,456 388,458 386,492 358,488' },
+        { name: '兵庫県', region: 'kansai', cx: 340, cy: 444, pts: '320,414 358,414 358,476 318,472' },
+        { name: '奈良県', region: 'kansai', cx: 396, cy: 486, pts: '386,460 410,460 408,512 384,508' },
+        { name: '和歌山県', region: 'kansai', cx: 380, cy: 526, pts: '358,492 406,512 396,554 356,536' },
+        // Chugoku
+        { name: '鳥取県', region: 'chugoku_shikoku', cx: 294, cy: 422, pts: '272,410 318,412 318,438 272,436' },
+        { name: '島根県', region: 'chugoku_shikoku', cx: 242, cy: 428, pts: '210,420 272,412 272,444 208,448' },
+        { name: '岡山県', region: 'chugoku_shikoku', cx: 294, cy: 458, pts: '272,438 318,438 316,478 272,474' },
+        { name: '広島県', region: 'chugoku_shikoku', cx: 244, cy: 464, pts: '216,446 272,444 272,482 214,480' },
+        { name: '山口県', region: 'chugoku_shikoku', cx: 186, cy: 468, pts: '158,452 214,448 212,486 156,484' },
+        // Shikoku
+        { name: '徳島県', region: 'chugoku_shikoku', cx: 320, cy: 520, pts: '302,502 340,504 338,536 300,534' },
+        { name: '香川県', region: 'chugoku_shikoku', cx: 296, cy: 496, pts: '274,488 322,488 320,506 274,504' },
+        { name: '愛媛県', region: 'chugoku_shikoku', cx: 252, cy: 516, pts: '226,496 276,498 274,536 222,534' },
+        { name: '高知県', region: 'chugoku_shikoku', cx: 278, cy: 550, pts: '226,536 334,536 322,566 238,568' },
+        // Kyushu & Okinawa
+        { name: '福岡県', region: 'kyushu_okinawa', cx: 146, cy: 508, pts: '122,492 172,492 170,524 124,522' },
+        { name: '佐賀県', region: 'kyushu_okinawa', cx: 110, cy: 514, pts: '94,498 124,498 122,530 94,526' },
+        { name: '長崎県', region: 'kyushu_okinawa', cx: 82, cy: 534, pts: '64,514 96,518 94,556 66,552' },
+        { name: '熊本県', region: 'kyushu_okinawa', cx: 132, cy: 552, pts: '110,526 152,526 150,576 110,574' },
+        { name: '大分県', region: 'kyushu_okinawa', cx: 170, cy: 534, pts: '150,516 192,518 188,554 150,550' },
+        { name: '宮崎県', region: 'kyushu_okinawa', cx: 168, cy: 582, pts: '150,554 186,556 182,610 150,606' },
+        { name: '鹿児島県', region: 'kyushu_okinawa', cx: 128, cy: 604, pts: '104,576 150,578 148,632 106,626' },
+        { name: '沖縄県', region: 'kyushu_okinawa', cx: 100, cy: 562, pts: '72,586 122,538 134,548 86,598', isOkinawa: true }
+      ];
+
+      // Adjust Okinawa coords inside inset box (26..176, 476..626) cleanly without colliding with Kyushu
+      const oki = PREFECTURES[PREFECTURES.length - 1];
+      oki.cx = 92;
+      oki.cy = 568;
+      oki.pts = '64,592 108,546 122,556 78,602';
+
+      const REGION_VIEWS = {
+        all: { zoom: 1, tx: 0, ty: 0 },
+        hokkaido_tohoku: { zoom: 1.75, tx: -340, ty: -20 },
+        kanto: { zoom: 2.3, tx: -420, ty: -290 },
+        chubu: { zoom: 2.1, tx: -300, ty: -240 },
+        kansai: { zoom: 2.3, tx: -230, ty: -310 },
+        chugoku_shikoku: { zoom: 2.1, tx: -110, ty: -320 },
+        kyushu_okinawa: { zoom: 1.9, tx: 10, ty: -340 }
+      };
+
+      function getDefaultSamples() {
+        return [
+          {
+            id: 'sample_1',
+            name: '湯布院温泉 山のホテル夢想園',
+            pref: '大分県',
+            x: 172,
+            y: 534,
+            date: '2026-09-14',
+            type: '旅館',
+            rating: 5.0,
+            sub: { bath: 5, food: 5, view: 5, value: 4 },
+            price: 26000,
+            memo: '由布岳を望む広大な露天風呂が圧巻。朝夕とも地元食材の懐石料理が丁寧だった。'
+          },
+          {
+            id: 'sample_2',
+            name: '富士屋ホテル',
+            pref: '神奈川県',
+            x: 546,
+            y: 470,
+            date: '2026-10-03',
+            type: 'ホテル',
+            rating: 4.5,
+            sub: { bath: 4, food: 5, view: 4, value: 4 },
+            price: 34000,
+            memo: 'クラシックな木造建築とダイニングの雰囲気が格別。歴史好きにはたまらない滞在。'
+          },
+          {
+            id: 'sample_3',
+            name: '札幌パークホテル',
+            pref: '北海道',
+            x: 626,
+            y: 122,
+            date: '2026-08-21',
+            type: 'ホテル',
+            rating: 4.0,
+            sub: { bath: 3, food: 4, view: 5, value: 5 },
+            price: 14000,
+            memo: '中島公園に隣接していて朝の散歩が気持ちいい。駅アクセスもよくコスパ良好。'
+          },
+          {
+            id: 'sample_4',
+            name: '町家ゲストハウス 京都月屋',
+            pref: '京都府',
+            x: 376,
+            y: 438,
+            date: '2026-11-02',
+            type: 'ゲストハウス',
+            rating: 4.5,
+            sub: { bath: 4, food: 4, view: 4, value: 5 },
+            price: 9000,
+            memo: '坪庭付きの町家を改装した落ち着いた宿。オーナーに教えてもらった近くの居酒屋も大当たり。'
+          }
+        ];
+      }
+
+      function loadStays() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultSamples();
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : getDefaultSamples();
+        } catch (e) {
+          return getDefaultSamples();
+        }
+      }
+
+      let stays = loadStays();
+
+      function saveStays() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stays));
+        } catch (e) {}
+      }
+
+      // App UI State
+      const ui = {
+        selectedStayId: stays[0] ? stays[0].id : null,
+        editingId: null,
+        draftPref: '神奈川県',
+        draftX: 556,
+        draftY: 468,
+        draftType: '旅館',
+        draftRating: 4.5,
+        pinMode: true,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        activeRegion: 'all',
+        filterType: 'all',
+        onlyHighRating: false,
+        search: '',
+        sort: 'newest'
+      };
+
+      const els = {
+        statCount: document.getElementById('statCount'),
+        statPrefs: document.getElementById('statPrefs'),
+        statPrefPct: document.getElementById('statPrefPct'),
+        statAvgRating: document.getElementById('statAvgRating'),
+        statAvgPrice: document.getElementById('statAvgPrice'),
+        mapSvg: document.getElementById('mapSvg'),
+        mapViewport: document.getElementById('mapViewport'),
+        prefLayer: document.getElementById('prefLayer'),
+        pinsLayer: document.getElementById('pinsLayer'),
+        draftPinGroup: document.getElementById('draftPinGroup'),
+        draftPinPulse: document.getElementById('draftPinPulse'),
+        draftPinDot: document.getElementById('draftPinDot'),
+        regionTabs: document.getElementById('regionTabs'),
+        zoomSlider: document.getElementById('zoomSlider'),
+        zoomInBtn: document.getElementById('zoomInBtn'),
+        zoomOutBtn: document.getElementById('zoomOutBtn'),
+        coordStatus: document.getElementById('coordStatus'),
+        togglePinModeBtn: document.getElementById('togglePinModeBtn'),
+        selectedStayBox: document.getElementById('selectedStayBox'),
+        formHeading: document.getElementById('formHeading'),
+        cancelEditBtn: document.getElementById('cancelEditBtn'),
+        stayForm: document.getElementById('stayForm'),
+        stayName: document.getElementById('stayName'),
+        stayPref: document.getElementById('stayPref'),
+        stayDate: document.getElementById('stayDate'),
+        stayTypeGroup: document.getElementById('stayTypeGroup'),
+        ratingDisplay: document.getElementById('ratingDisplay'),
+        ratingSlider: document.getElementById('ratingSlider'),
+        subBath: document.getElementById('subBath'),
+        subFood: document.getElementById('subFood'),
+        subView: document.getElementById('subView'),
+        subValue: document.getElementById('subValue'),
+        subBathVal: document.getElementById('subBathVal'),
+        subFoodVal: document.getElementById('subFoodVal'),
+        subViewVal: document.getElementById('subViewVal'),
+        subValueVal: document.getElementById('subValueVal'),
+        stayPriceSlider: document.getElementById('stayPriceSlider'),
+        stayPriceLabel: document.getElementById('stayPriceLabel'),
+        stayMemo: document.getElementById('stayMemo'),
+        submitStayBtn: document.getElementById('submitStayBtn'),
+        filterTypeTabs: document.getElementById('filterTypeTabs'),
+        highRatingBtn: document.getElementById('highRatingBtn'),
+        searchInput: document.getElementById('searchInput'),
+        sortSelect: document.getElementById('sortSelect'),
+        listCountMeta: document.getElementById('listCountMeta'),
+        stayCardsGrid: document.getElementById('stayCardsGrid'),
+        listEmptyState: document.getElementById('listEmptyState'),
+        topCopyBtn: document.getElementById('topCopyBtn'),
+        clearSampleBtn: document.getElementById('clearSampleBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove('is-visible');
+        }, 2200);
+      }
+
+      function renderStarsText(val) {
+        const full = Math.floor(val);
+        const half = val - full >= 0.5 ? '☆' : '';
+        return '★'.repeat(full) + half + ' ' + val.toFixed(1);
+      }
+
+      function populatePrefSelect() {
+        els.stayPref.innerHTML = '';
+        PREFECTURES.forEach(function (p) {
+          const opt = document.createElement('option');
+          opt.value = p.name;
+          opt.textContent = p.name;
+          els.stayPref.appendChild(opt);
+        });
+        els.stayPref.value = ui.draftPref;
+      }
+
+      function initTodayDate() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        els.stayDate.value = y + '-' + m + '-' + day;
+      }
+
+      function applyMapTransform() {
+        els.mapViewport.setAttribute(
+          'transform',
+          'translate(' + ui.panX + ' ' + ui.panY + ') scale(' + ui.zoom + ')'
+        );
+        els.zoomSlider.value = ui.zoom;
+      }
+
+      function updateDraftPin() {
+        els.draftPinPulse.setAttribute('cx', ui.draftX);
+        els.draftPinPulse.setAttribute('cy', ui.draftY);
+        els.draftPinDot.setAttribute('cx', ui.draftX);
+        els.draftPinDot.setAttribute('cy', ui.draftY);
+        els.coordStatus.textContent =
+          '選択中の位置：' + ui.draftPref + '（座標 ' + Math.round(ui.draftX) + ', ' + Math.round(ui.draftY) + '）';
+      }
+
+      function renderStats() {
+        const count = stays.length;
+        const uniquePrefs = {};
+        let sumRating = 0;
+        let sumPrice = 0;
+
+        stays.forEach(function (s) {
+          uniquePrefs[s.pref] = true;
+          sumRating += Number(s.rating || 0);
+          sumPrice += Number(s.price || 0);
+        });
+
+        const prefCount = Object.keys(uniquePrefs).length;
+        const pct = Math.round((prefCount / 47) * 100);
+
+        els.statCount.textContent = count + '軒';
+        els.statPrefs.textContent = prefCount + ' / 47';
+        els.statPrefPct.textContent = '制覇率 ' + pct + '%';
+        els.statAvgRating.textContent = count > 0 ? '★ ' + (sumRating / count).toFixed(2) : '-';
+        els.statAvgPrice.textContent = count > 0 ? Math.round(sumPrice / count).toLocaleString('ja-JP') + '円' : '-';
+      }
+
+      function renderMap() {
+        const visitedSet = {};
+        stays.forEach(function (s) {
+          visitedSet[s.pref] = true;
+        });
+
+        els.prefLayer.innerHTML = '';
+        PREFECTURES.forEach(function (p) {
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          poly.setAttribute('points', p.pts);
+          poly.setAttribute('data-pref', p.name);
+          let cls = 'pref-shape';
+          if (visitedSet[p.name]) cls += ' is-visited';
+          if (p.name === ui.draftPref) cls += ' is-selected';
+          poly.setAttribute('class', cls);
+          poly.innerHTML = '<title>' + p.name + '</title>';
+          els.prefLayer.appendChild(poly);
+        });
+
+        // Key labels for orientation
+        const labelPrefs = ['北海道', '青森県', '宮城県', '東京都', '石川県', '愛知県', '大阪府', '広島県', '高知県', '福岡県', '鹿児島県', '沖縄県'];
+        PREFECTURES.filter(function (p) { return labelPrefs.indexOf(p.name) !== -1; }).forEach(function (p) {
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', p.cx);
+          text.setAttribute('y', p.cy + 3);
+          text.setAttribute('class', 'pref-label');
+          text.textContent = p.name.replace(/[都道府県]$/, '');
+          els.prefLayer.appendChild(text);
+        });
+
+        // Render stay pins
+        els.pinsLayer.innerHTML = '';
+        stays.forEach(function (s) {
+          const isSelected = s.id === ui.selectedStayId;
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', 'pin-group');
+          g.setAttribute('transform', 'translate(' + s.x + ' ' + s.y + ')');
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('role', 'button');
+          g.setAttribute('aria-label', s.name + ' ' + s.rating.toFixed(1));
+
+          const pinColor = s.rating >= 4.5 ? '#c26d1f' : (s.rating >= 3.5 ? '#1d4e5f' : '#64748b');
+
+          if (isSelected) {
+            const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            halo.setAttribute('r', '14');
+            halo.setAttribute('fill', 'rgba(194, 109, 31, 0.25)');
+            g.appendChild(halo);
+          }
+
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('r', isSelected ? '8.5' : '7');
+          circle.setAttribute('fill', pinColor);
+          circle.setAttribute('stroke', '#ffffff');
+          circle.setAttribute('stroke-width', '2');
+          circle.setAttribute('class', 'pin-circle');
+          g.appendChild(circle);
+
+          const scoreTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          scoreTxt.setAttribute('y', '-12');
+          scoreTxt.setAttribute('text-anchor', 'middle');
+          scoreTxt.setAttribute('font-size', '10');
+          scoreTxt.setAttribute('font-weight', '700');
+          scoreTxt.setAttribute('fill', '#1a2124');
+          scoreTxt.textContent = isSelected ? s.name.slice(0, 10) : '★' + s.rating.toFixed(1);
+          g.appendChild(scoreTxt);
+
+          g.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            ui.selectedStayId = s.id;
+            renderAll();
+          });
+
+          g.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              ui.selectedStayId = s.id;
+              renderAll();
+            }
+          });
+
+          els.pinsLayer.appendChild(g);
+        });
+
+        updateDraftPin();
+      }
+
+      function renderSelectedStayBox() {
+        const stay = stays.find(function (s) { return s.id === ui.selectedStayId; });
+        if (!stay) {
+          els.selectedStayBox.hidden = true;
+          els.selectedStayBox.innerHTML = '';
+          return;
+        }
+        els.selectedStayBox.hidden = false;
+        els.selectedStayBox.innerHTML =
+          '<div class="selected-stay-top">' +
+            '<span class="selected-stay-title">' + escapeHtml(stay.name) + '</span>' +
+            '<span class="rating-stars tabular">' + renderStarsText(stay.rating) + '</span>' +
+          '</div>' +
+          '<div class="selected-stay-meta tabular">' +
+            escapeHtml(stay.pref) + ' · ' + escapeHtml(stay.type) + ' · ' + escapeHtml(stay.date || '日付未入力') + ' · ' + Number(stay.price).toLocaleString('ja-JP') + '円/泊' +
+          '</div>' +
+          '<p class="selected-stay-memo">' + (stay.memo ? escapeHtml(stay.memo) : '（メモなし）') + '</p>' +
+          '<div class="selected-stay-actions">' +
+            '<button type="button" class="chip-btn" id="editSelectedBtn">この記録を編集</button>' +
+            '<button type="button" class="btn-danger-ghost" id="deleteSelectedBtn">削除</button>' +
+          '</div>';
+
+        document.getElementById('editSelectedBtn').addEventListener('click', function () {
+          startEditing(stay);
+        });
+        document.getElementById('deleteSelectedBtn').addEventListener('click', function () {
+          deleteStay(stay.id);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getFilteredStays() {
+        const kw = ui.search.trim().toLowerCase();
+        const filtered = stays.filter(function (s) {
+          const matchType = ui.filterType === 'all' || s.type === ui.filterType;
+          const matchRating = !ui.onlyHighRating || s.rating >= 4.0;
+          const matchKw =
+            !kw ||
+            s.name.toLowerCase().indexOf(kw) !== -1 ||
+            s.pref.toLowerCase().indexOf(kw) !== -1 ||
+            (s.memo && s.memo.toLowerCase().indexOf(kw) !== -1);
+          return matchType && matchRating && matchKw;
+        });
+
+        filtered.sort(function (a, b) {
+          if (ui.sort === 'rating') return b.rating - a.rating;
+          if (ui.sort === 'price_asc') return a.price - b.price;
+          return String(b.date || '').localeCompare(String(a.date || ''));
+        });
+
+        return filtered;
+      }
+
+      function renderStayCards() {
+        const list = getFilteredStays();
+        els.listCountMeta.textContent = list.length + '件表示';
+        els.stayCardsGrid.innerHTML = '';
+
+        if (list.length === 0) {
+          els.listEmptyState.hidden = false;
+          return;
+        }
+        els.listEmptyState.hidden = true;
+
+        list.forEach(function (s) {
+          const card = document.createElement('article');
+          card.className = 'stay-card' + (s.id === ui.selectedStayId ? ' is-active' : '');
+          const sub = s.sub || { bath: 4, food: 4, view: 4, value: 4 };
+
+          card.innerHTML =
+            '<div>' +
+              '<div class="stay-card-meta tabular">' + escapeHtml(s.pref) + ' · ' + escapeHtml(s.type) + ' · ' + escapeHtml(s.date || '日付未設定') + '</div>' +
+              '<h3 class="stay-card-title">' + escapeHtml(s.name) + '</h3>' +
+              '<div class="stay-card-rating">' +
+                '<span class="rating-stars tabular">' + renderStarsText(s.rating) + '</span>' +
+                '<span class="tabular" style="color: var(--text-secondary);">' + Number(s.price).toLocaleString('ja-JP') + '円/泊</span>' +
+              '</div>' +
+            '</div>' +
+            '<p class="stay-card-memo">' + (s.memo ? escapeHtml(s.memo) : '（メモなし）') + '</p>' +
+            '<div class="stay-card-subscores tabular">' +
+              '<span>風呂 ' + sub.bath + '</span>' +
+              '<span>食事 ' + sub.food + '</span>' +
+              '<span>眺め ' + sub.view + '</span>' +
+              '<span>コスパ ' + sub.value + '</span>' +
+            '</div>' +
+            '<div class="stay-card-footer">' +
+              '<button type="button" class="card-link-btn" data-action="focus">地図で見る</button>' +
+              '<button type="button" class="card-link-btn" data-action="edit">編集</button>' +
+              '<button type="button" class="btn-danger-ghost" data-action="delete" style="margin-left: auto;">削除</button>' +
+            '</div>';
+
+          card.querySelector('[data-action="focus"]').addEventListener('click', function () {
+            ui.selectedStayId = s.id;
+            focusOnCoords(s.x, s.y);
+            renderAll();
+            document.getElementById('sec-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+
+          card.querySelector('[data-action="edit"]').addEventListener('click', function () {
+            startEditing(s);
+          });
+
+          card.querySelector('[data-action="delete"]').addEventListener('click', function () {
+            deleteStay(s.id);
+          });
+
+          els.stayCardsGrid.appendChild(card);
+        });
+      }
+
+      function focusOnCoords(x, y) {
+        ui.zoom = 1.8;
+        ui.panX = 400 - x * ui.zoom;
+        ui.panY = 340 - y * ui.zoom;
+        applyMapTransform();
+      }
+
+      function startEditing(stay) {
+        ui.editingId = stay.id;
+        ui.selectedStayId = stay.id;
+        ui.draftPref = stay.pref;
+        ui.draftX = stay.x;
+        ui.draftY = stay.y;
+        ui.draftType = stay.type;
+        ui.draftRating = stay.rating;
+
+        els.formHeading.textContent = '宿泊記録を編集する';
+        els.cancelEditBtn.hidden = false;
+        els.submitStayBtn.textContent = '変更を保存する';
+
+        els.stayName.value = stay.name;
+        els.stayPref.value = stay.pref;
+        els.stayDate.value = stay.date || '';
+        els.stayMemo.value = stay.memo || '';
+        els.stayPriceSlider.value = stay.price || 15000;
+        els.stayPriceLabel.textContent = Number(els.stayPriceSlider.value).toLocaleString('ja-JP') + '円';
+
+        const sub = stay.sub || { bath: 4, food: 4, view: 4, value: 4 };
+        els.subBath.value = sub.bath;
+        els.subFood.value = sub.food;
+        els.subView.value = sub.view;
+        els.subValue.value = sub.value;
+        syncSubLabels();
+        syncRatingControls();
+        syncTypeControls();
+        renderAll();
+        document.getElementById('sec-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function resetFormToNew() {
+        ui.editingId = null;
+        els.formHeading.textContent = '宿泊した施設を記録する';
+        els.cancelEditBtn.hidden = true;
+        els.submitStayBtn.textContent = 'マップに記録する';
+        els.stayName.value = '';
+        els.stayMemo.value = '';
+        initTodayDate();
+      }
+
+      function deleteStay(id) {
+        stays = stays.filter(function (s) { return s.id !== id; });
+        if (ui.selectedStayId === id) {
+          ui.selectedStayId = stays[0] ? stays[0].id : null;
+        }
+        if (ui.editingId === id) {
+          resetFormToNew();
+        }
+        saveStays();
+        renderAll();
+        showToast('宿泊記録を削除しました');
+      }
+
+      function syncRatingControls() {
+        els.ratingSlider.value = ui.draftRating;
+        els.ratingDisplay.textContent = renderStarsText(ui.draftRating);
+        const rounded = Math.round(ui.draftRating);
+        document.querySelectorAll('.star-btn').forEach(function (b) {
+          b.classList.toggle('is-active', Number(b.getAttribute('data-star')) === rounded);
+        });
+      }
+
+      function syncTypeControls() {
+        els.stayTypeGroup.querySelectorAll('.type-btn').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-type') === ui.draftType);
+        });
+      }
+
+      function syncSubLabels() {
+        els.subBathVal.textContent = els.subBath.value;
+        els.subFoodVal.textContent = els.subFood.value;
+        els.subViewVal.textContent = els.subView.value;
+        els.subValueVal.textContent = els.subValue.value;
+      }
+
+      function renderAll() {
+        renderStats();
+        renderMap();
+        renderSelectedStayBox();
+        renderStayCards();
+      }
+
+      // Map Pointer Interaction (Click to place pin / Drag to pan)
+      let pointerDown = false;
+      let pointerMoved = false;
+      let startClientX = 0;
+      let startClientY = 0;
+      let startPanX = 0;
+      let startPanY = 0;
+
+      function clientToMapCoords(clientX, clientY) {
+        const rect = els.mapSvg.getBoundingClientRect();
+        const svgX = ((clientX - rect.left) / rect.width) * 800;
+        const svgY = ((clientY - rect.top) / rect.height) * 680;
+        const mapX = (svgX - ui.panX) / ui.zoom;
+        const mapY = (svgY - ui.panY) / ui.zoom;
+        return { x: mapX, y: mapY };
+      }
+
+      els.mapSvg.addEventListener('pointerdown', function (ev) {
+        if (ev.target.closest && ev.target.closest('.pin-group')) return;
+        pointerDown = true;
+        pointerMoved = false;
+        startClientX = ev.clientX;
+        startClientY = ev.clientY;
+        startPanX = ui.panX;
+        startPanY = ui.panY;
+        els.mapSvg.classList.add('is-dragging');
+      });
+
+      window.addEventListener('pointermove', function (ev) {
+        if (!pointerDown) return;
+        const dx = ev.clientX - startClientX;
+        const dy = ev.clientY - startClientY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          pointerMoved = true;
+          const rect = els.mapSvg.getBoundingClientRect();
+          const scaleX = 800 / rect.width;
+          const scaleY = 680 / rect.height;
+          ui.panX = startPanX + dx * scaleX;
+          ui.panY = startPanY + dy * scaleY;
+          applyMapTransform();
+        }
+      });
+
+      window.addEventListener('pointerup', function (ev) {
+        if (!pointerDown) return;
+        pointerDown = false;
+        els.mapSvg.classList.remove('is-dragging');
+
+        if (!pointerMoved && ui.pinMode) {
+          const coords = clientToMapCoords(ev.clientX, ev.clientY);
+          if (coords.x >= 0 && coords.x <= 800 && coords.y >= 0 && coords.y <= 680) {
+            ui.draftX = Math.round(coords.x * 10) / 10;
+            ui.draftY = Math.round(coords.y * 10) / 10;
+            // Detect clicked prefecture if target is polygon
+            const target = ev.target;
+            if (target && target.getAttribute && target.getAttribute('data-pref')) {
+              ui.draftPref = target.getAttribute('data-pref');
+              els.stayPref.value = ui.draftPref;
+            }
+            renderMap();
+          }
+        }
+      });
+
+      els.togglePinModeBtn.addEventListener('click', function () {
+        ui.pinMode = !ui.pinMode;
+        els.togglePinModeBtn.textContent = '地図クリックで位置合わせ：' + (ui.pinMode ? 'ON' : 'OFF');
+        els.mapSvg.classList.toggle('is-pin-mode', ui.pinMode);
+      });
+      els.mapSvg.classList.add('is-pin-mode');
+
+      // Region Jump & Zoom
+      els.regionTabs.querySelectorAll('.chip-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const region = btn.getAttribute('data-region');
+          ui.activeRegion = region;
+          const v = REGION_VIEWS[region] || REGION_VIEWS.all;
+          ui.zoom = v.zoom;
+          ui.panX = v.tx;
+          ui.panY = v.ty;
+          applyMapTransform();
+          els.regionTabs.querySelectorAll('.chip-btn').forEach(function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-region') === region);
+          });
+        });
+      });
+
+      els.zoomSlider.addEventListener('input', function () {
+        const nextZoom = Number(els.zoomSlider.value);
+        const ratio = nextZoom / ui.zoom;
+        ui.panX = 400 - (400 - ui.panX) * ratio;
+        ui.panY = 340 - (340 - ui.panY) * ratio;
+        ui.zoom = nextZoom;
+        applyMapTransform();
+      });
+
+      els.zoomInBtn.addEventListener('click', function () {
+        const nextZoom = Math.min(2.8, Math.round((ui.zoom + 0.3) * 10) / 10);
+        const ratio = nextZoom / ui.zoom;
+        ui.panX = 400 - (400 - ui.panX) * ratio;
+        ui.panY = 340 - (340 - ui.panY) * ratio;
+        ui.zoom = nextZoom;
+        applyMapTransform();
+      });
+
+      els.zoomOutBtn.addEventListener('click', function () {
+        const nextZoom = Math.max(1, Math.round((ui.zoom - 0.3) * 10) / 10);
+        if (nextZoom === 1) {
+          ui.zoom = 1;
+          ui.panX = 0;
+          ui.panY = 0;
+        } else {
+          const ratio = nextZoom / ui.zoom;
+          ui.panX = 400 - (400 - ui.panX) * ratio;
+          ui.panY = 340 - (340 - ui.panY) * ratio;
+          ui.zoom = nextZoom;
+        }
+        applyMapTransform();
+      });
+
+      // Form Listeners
+      els.stayPref.addEventListener('change', function () {
+        const p = PREFECTURES.find(function (item) { return item.name === els.stayPref.value; });
+        if (p) {
+          ui.draftPref = p.name;
+          ui.draftX = p.cx;
+          ui.draftY = p.cy;
+          renderMap();
+        }
+      });
+
+      els.stayTypeGroup.querySelectorAll('.type-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          ui.draftType = btn.getAttribute('data-type');
+          syncTypeControls();
+        });
+      });
+
+      document.querySelectorAll('.star-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          ui.draftRating = Number(btn.getAttribute('data-star'));
+          syncRatingControls();
+        });
+      });
+
+      els.ratingSlider.addEventListener('input', function () {
+        ui.draftRating = Number(els.ratingSlider.value);
+        syncRatingControls();
+      });
+
+      [els.subBath, els.subFood, els.subView, els.subValue].forEach(function (sl) {
+        sl.addEventListener('input', syncSubLabels);
+      });
+
+      els.stayPriceSlider.addEventListener('input', function () {
+        els.stayPriceLabel.textContent = Number(els.stayPriceSlider.value).toLocaleString('ja-JP') + '円';
+      });
+
+      els.cancelEditBtn.addEventListener('click', resetFormToNew);
+
+      els.stayForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        const name = els.stayName.value.trim();
+        if (!name) {
+          els.stayName.focus();
+          showToast('宿泊施設名を入力してください');
+          return;
+        }
+
+        const record = {
+          id: ui.editingId || 'stay_' + Date.now(),
+          name: name,
+          pref: ui.draftPref,
+          x: ui.draftX,
+          y: ui.draftY,
+          date: els.stayDate.value,
+          type: ui.draftType,
+          rating: ui.draftRating,
+          sub: {
+            bath: Number(els.subBath.value),
+            food: Number(els.subFood.value),
+            view: Number(els.subView.value),
+            value: Number(els.subValue.value)
+          },
+          price: Number(els.stayPriceSlider.value),
+          memo: els.stayMemo.value.trim()
+        };
+
+        if (ui.editingId) {
+          stays = stays.map(function (s) { return s.id === ui.editingId ? record : s; });
+          showToast('宿泊記録を更新しました');
+        } else {
+          stays.unshift(record);
+          showToast('マップに「' + record.name + '」を記録しました');
+        }
+
+        ui.selectedStayId = record.id;
+        saveStays();
+        resetFormToNew();
+        renderAll();
+      });
+
+      // List Filter Listeners
+      els.filterTypeTabs.querySelectorAll('.chip-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          ui.filterType = btn.getAttribute('data-ftype');
+          els.filterTypeTabs.querySelectorAll('.chip-btn').forEach(function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-ftype') === ui.filterType);
+          });
+          renderStayCards();
+        });
+      });
+
+      els.highRatingBtn.addEventListener('click', function () {
+        ui.onlyHighRating = !ui.onlyHighRating;
+        els.highRatingBtn.classList.toggle('is-active', ui.onlyHighRating);
+        renderStayCards();
+      });
+
+      els.searchInput.addEventListener('input', function () {
+        ui.search = els.searchInput.value;
+        renderStayCards();
+      });
+
+      els.sortSelect.addEventListener('change', function () {
+        ui.sort = els.sortSelect.value;
+        renderStayCards();
+      });
+
+      els.clearSampleBtn.addEventListener('click', function () {
+        stays = [];
+        ui.selectedStayId = null;
+        resetFormToNew();
+        saveStays();
+        renderAll();
+        showToast('記録をすべて空にしました');
+      });
+
+      els.topCopyBtn.addEventListener('click', function () {
+        if (stays.length === 0) {
+          showToast('コピーする記録がまだありません');
+          return;
+        }
+        const lines = ['【旅宿マップ帳 宿泊記録まとめ（' + stays.length + '軒）】', ''];
+        stays.forEach(function (s) {
+          lines.push('・' + s.name + '（' + s.pref + ' ／ ' + s.type + '）');
+          lines.push('  評価：★' + s.rating.toFixed(1) + ' ／ ' + Number(s.price).toLocaleString('ja-JP') + '円 ／ ' + (s.date || '日付未入力'));
+          if (s.memo) lines.push('  メモ：' + s.memo);
+        });
+        const text = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('旅の記録まとめをコピーしました');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('旅の記録まとめをコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Initialize
+      populatePrefSelect();
+      initTodayDate();
+      syncSubLabels();
+      syncRatingControls();
+      syncTypeControls();
+      applyMapTransform();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

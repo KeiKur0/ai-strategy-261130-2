@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "花贈り構成・立て札メーカー",
+  "description": "用途・予算・相手を選ぶと、避けるべき花を外したおすすめ構成と立て札文例がその場で作れる花贈り相談ツール",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
