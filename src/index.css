@@ -2,23 +2,46 @@
 
 @layer base {
   body {
-    background-color: #faf9f6;
-    color: #1b1d1b;
+    background-color: #f7f6f2;
+    color: #1a2124;
     font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
   }
 }
 
-.font-serif-jp {
-  font-family: "Hiragino Mincho ProN", "Yu Mincho", "BIZ UDPMincho", Georgia, serif;
+.pref-shape {
+  fill: #fbfaf6;
+  stroke: #b8c2c7;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  transition: fill 120ms ease;
 }
 
-.tatefuda-vertical {
-  writing-mode: vertical-rl;
-  text-orientation: upright;
+.pref-shape:hover {
+  fill: #eef4f6;
 }
 
-@media print {
-  .no-print {
-    display: none !important;
-  }
+.pref-shape.is-visited {
+  fill: #cfe2e8;
+}
+
+.pref-shape.is-selected {
+  fill: #a9ced9;
+  stroke: #1d4e5f;
+  stroke-width: 1.8;
+}
+
+.pref-label {
+  font-size: 9px;
+  fill: #4f5e66;
+  pointer-events: none;
+  text-anchor: middle;
+  font-weight: 600;
+}
+
+.pin-circle {
+  transition: transform 150ms ease;
+}
+
+.pin-group:hover .pin-circle {
+  transform: scale(1.12);
 }
